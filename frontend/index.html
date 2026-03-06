@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CityPulse — Citizen Complaint System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-logo">
+        <div class="auth-brand-icon">🏙️</div>
+        <div class="auth-brand-name">CityPulse</div>
+      </div>
+      <h1 class="auth-headline">Your city.<br><span>Your voice.</span></h1>
+      <p class="auth-sub">Report infrastructure issues, track your complaints in real-time, and hold the city accountable — all in one place.</p>
+    </div>
+    <div class="auth-features">
+      <div class="auth-feature"><div class="auth-feature-dot"></div>Submit complaints with a unique tracking ID</div>
+      <div class="auth-feature"><div class="auth-feature-dot"></div>Track status updates from open to resolved</div>
+      <div class="auth-feature"><div class="auth-feature-dot"></div>Admins manage & resolve issues with full audit trail</div>
+      <div class="auth-feature"><div class="auth-feature-dot"></div>Real-time dashboard with analytics and maps</div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <!-- Login / Register Tabs -->
+    <div id="auth-login-panel">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="auth-form-title">Welcome back</div>
+        <div class="auth-form-sub">Sign in to your CityPulse account</div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••">
+          <div class="form-error" id="login-error"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:0.5rem" onclick="doLogin()">Sign In →</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" style="display:none">
+        <div class="auth-form-title">Create account</div>
+        <div class="auth-form-sub">Join as a citizen to report city issues</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" id="reg-fname" placeholder="John">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" id="reg-lname" placeholder="Doe">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="reg-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input type="tel" class="form-input" id="reg-phone" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="reg-password" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm</label>
+            <input type="password" class="form-input" id="reg-confirm" placeholder="••••••••">
+          </div>
+        </div>
+        <div class="form-error" id="reg-error"></div>
+        <button class="btn btn-primary" style="margin-top:0.5rem" onclick="doRegister()">Create Account →</button>
+      </div>
+
+      <div class="demo-accounts">
+        <div class="demo-title">🎮 Demo Accounts — click to auto-fill</div>
+        <div class="demo-account" onclick="fillDemo('admin@citypulse.gov','admin123')">
+          <div class="demo-account-info">
+            <div class="demo-account-name">City Admin Portal</div>
+            <div class="demo-account-creds">admin@citypulse.gov · admin123</div>
+          </div>
+          <span class="demo-account-role role-admin">ADMIN</span>
+        </div>
+        <div class="demo-account" onclick="fillDemo('alice@citizen.com','pass123')">
+          <div class="demo-account-info">
+            <div class="demo-account-name">Alice Johnson</div>
+            <div class="demo-account-creds">alice@citizen.com · pass123</div>
+          </div>
+          <span class="demo-account-role role-citizen">CITIZEN</span>
+        </div>
+        <div class="demo-account" onclick="fillDemo('bob@citizen.com','pass123')">
+          <div class="demo-account-info">
+            <div class="demo-account-name">Bob Martinez</div>
+            <div class="demo-account-creds">bob@citizen.com · pass123</div>
+          </div>
+          <span class="demo-account-role role-citizen">CITIZEN</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SCREEN ===== -->
+<div id="app-screen">
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="header-logo" href="#" onclick="showView('dashboard')">
+        <div class="header-logo-icon">🏙️</div>
+        CityPulse
+      </a>
+      <nav class="header-nav" id="main-nav"></nav>
+      <div class="header-right">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div class="user-name" id="user-name-display">User</div>
+          <span class="user-role-badge" id="user-role-badge"></span>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-content">
+    <!-- CITIZEN VIEWS -->
+    <div class="view" id="view-dashboard"></div>
+    <div class="view" id="view-my-complaints"></div>
+    <div class="view" id="view-submit"></div>
+    <div class="view" id="view-track"></div>
+    <!-- ADMIN VIEWS -->
+    <div class="view" id="view-admin-dashboard"></div>
+    <div class="view" id="view-all-complaints"></div>
+    <div class="view" id="view-users"></div>
+    <!-- SHARED -->
+    <div class="view" id="view-detail"></div>
+  </div>
+</div>
+
+<!-- SUBMIT COMPLAINT MODAL (for citizen) -->
+<div class="modal-overlay" id="submit-modal" onclick="closeModalOutside(event,'submit-modal')">
+  <div class="modal">
+    <div class="modal-title">📋 Submit a Complaint</div>
+    <div class="modal-sub">Describe the issue and we'll route it to the right department.</div>
+    <div id="submit-form-wrap">
+      <div class="form-group">
+        <label class="form-label">Issue Title *</label>
+        <input type="text" class="form-input" id="f-title" placeholder="Brief, clear description">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea class="form-textarea" id="f-desc" placeholder="Detailed description — when did it start, how severe is it?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="f-category">
+            <option value="">Select category</option>
+            <option value="infrastructure">🚧 Infrastructure</option>
+            <option value="utilities">⚡ Utilities</option>
+            <option value="sanitation">🗑️ Sanitation</option>
+            <option value="parks">🌳 Parks & Green</option>
+            <option value="vandalism">🎨 Vandalism</option>
+            <option value="safety">🚨 Safety Hazard</option>
+            <option value="other">📌 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="f-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🟠 High</option>
+            <option value="critical">🔴 Critical</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address / Location *</label>
+        <input type="text" class="form-input" id="f-address" placeholder="Street address or landmark">
+      </div>
+      <div class="form-group">
+        <label class="form-label">District</label>
+        <select class="form-select" id="f-district">
+          <option value="North">North</option>
+          <option value="South">South</option>
+          <option value="East">East</option>
+          <option value="West">West</option>
+          <option value="Central" selected>Central</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('submit-modal')">Cancel</button>
+        <button class="btn btn-primary" style="width:auto" onclick="submitComplaint()">Submit Complaint →</button>
+      </div>
+    </div>
+    <div class="success-box" id="submit-success">
+      <div class="success-icon">✅</div>
+      <div style="font-weight:600;margin-bottom:6px;">Complaint Submitted!</div>
+      <div style="color:var(--text2);font-size:0.85rem;margin-bottom:10px;">Your tracking ID:</div>
+      <div class="ticket-id" id="success-ticket-id"></div>
+      <div style="color:var(--text2);font-size:0.78rem;margin-top:8px;">Save this ID to track your complaint status</div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="closeModal('submit-modal');showView('my-complaints')">View My Complaints</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
